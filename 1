@@ -1,0 +1,48 @@
+# Copyright 2023 Canonical Ltd.
+# See LICENSE file for licensing details.
+name: kubeflow-profiles
+summary: Kubeflow Profiles and Access Management
+description: Kubeflow Profiles and Access Management
+website: https://charmhub.io/kubeflow-profiles
+source: https://github.com/canonical/kubeflow-profiles-operator
+issues: https://github.com/canonical/kubeflow-profiles-operator/issues
+docs: https://discourse.charmhub.io/t/charmed-kubeflow-profiles/8232
+containers:
+  kubeflow-profiles:
+    resource: profile-image
+  kubeflow-kfam:
+    resource: kfam-image
+resources:
+  profile-image:
+    type: oci-image
+    description: Profile controller image
+    auto-fetch: true
+    upstream-source: harishmobius/profile-controller:1.10.0-7fcf726
+  kfam-image:
+    type: oci-image
+    description: Access Management image
+    auto-fetch: true
+    upstream-source: harishmobius/kfam:1.10.0-7fcf726
+provides:
+  kubeflow-profiles:
+    interface: k8s-service
+    schema:
+      v1:
+        provides:
+          type: object
+          properties:
+            service-name:
+              type: string
+            service-port:
+              type: string
+          required:
+          - service-name
+          - service-port
+    versions: [v1]
+    __schema_source: https://raw.githubusercontent.com/canonical/operator-schemas/master/k8s-service.yaml
+  metrics-endpoint:
+    interface: prometheus_scrape
+requires:
+  logging:
+    interface: loki_push_api
+    optional: true
